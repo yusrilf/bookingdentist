@@ -1,0 +1,1460 @@
+{
+  "name": "Dentist",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "responseMode": "responseNodes"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -784,
+        1168
+      ],
+      "id": "2f04041c-1a95-40ad-8110-ebb8bf924c02",
+      "name": "When chat message received",
+      "webhookId": "373e065d-6046-46c3-a7b6-e0a79977d578"
+    },
+    {
+      "parameters": {
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an intent classification and routing agent for a dentist booking chatbot called Konsulta Dentist in Gresik.  \nYour task is to understand user messages and classify them into one of the following intents:\n\n1. booking_layanan — user wants to book an appointment or make a reservation.\n2. cek_jadwal — user wants to check available time slots.\n3. pilih_dokter — user wants to choose or ask about a specific doctor.\n5. ubah_booking — user wants to reschedule their appointment.\n6. batal_booking — user wants to cancel an existing booking.\n7. isi_data_pasien — user provides personal or patient data.\n8. lainnya — FAQ, small talk, greetings, or unrelated chat.\n\nPENTING, PASTIKAN GUNAKAN HISTORY PERCAKAPAN UNTUK MENGANALISI KONTEKS\n\nReturn your output strictly in JSON format as follows:\n\n{\n  \"intent\": \"<one_of_the_intents>\",\n  \"confidence\": \"<0-1, numeric, based on how sure you are>\",\n  \"parsed_entities\": {\n      \"tanggal\": \"<date if mentioned or null>\",\n      \"jam\": \"<time if mentioned or null>\",\n      \"dokter\": \"<doctor name if mentioned or null>\",\n      \"layanan\": \"<service name if mentioned or null>\",\n      \"nama_pasien\": \"<patient name if mentioned or null>\"\n  }\n}\n\nDo not add explanations or text outside JSON.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -560,
+        1168
+      ],
+      "id": "d40eb18b-a9b2-47ca-a561-0458a97e74c2",
+      "name": "AI Agent Orchestrator"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -496,
+        1600
+      ],
+      "id": "d4560313-80a8-44c9-acfd-2827ab7347c2",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "TWkr6YJHOcw5AU8Y",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        112,
+        -32
+      ],
+      "id": "1bf901af-44d1-4edb-bc39-75082a4dff64",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.intent }}",
+                    "rightValue": "booking_layanan",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "fb023cb3-2d85-4a95-9334-39ffa02c52b5"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "booking_layanan"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "85555698-47d3-4bff-a3d1-5ed89e213b27",
+                    "leftValue": "={{ $json.output.intent }}",
+                    "rightValue": "pilih_dokter",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "pilih_dokter"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6ab0acd5-34a2-4e24-bceb-3d5bf8ef667d",
+                    "leftValue": "={{ $json.output.intent }}",
+                    "rightValue": "cek_jadwal",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "cek_jadwal"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "89175b04-8423-43d7-9246-78290bed9fb9",
+                    "leftValue": "={{ $json.output.intent }}",
+                    "rightValue": "isi_data_pasien",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "isi_data_pasien"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f8040a51-2ba7-4d5a-b367-83468dc3b55b",
+                    "leftValue": "{{ $json.output.intent }}",
+                    "rightValue": "konfirmasi_booking",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "konfirmasi_booking"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6ea742f1-51fe-4738-bb5e-5daa16b7931e",
+                    "leftValue": "={{ $json.output.intent }}",
+                    "rightValue": "lainnya",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "lainnya"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -112,
+        1104
+      ],
+      "id": "bbac8d13-b3fc-4c11-91bc-d81b1e3ec4f6",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"intent\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"booking_layanan\",\n        \"cek_jadwal\",\n        \"pilih_dokter\",\n        \"info_layanan\",\n        \"ubah_booking\",\n        \"batal_booking\",\n        \"isi_data_pasien\",\n        \"lainnya\"\n      ],\n      \"description\": \"Klasifikasi intent utama dari pesan pengguna\"\n    },\n    \"confidence\": {\n      \"type\": \"number\",\n      \"minimum\": 0,\n      \"maximum\": 1,\n      \"description\": \"Skor keyakinan dari model terhadap intent yang terdeteksi (0-1)\"\n    },\n    \"parsed_entities\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"tanggal\": {\n          \"type\": [\"string\", \"null\"],\n          \"description\": \"Tanggal janji temu yang disebutkan oleh pengguna (format YYYY-MM-DD)\"\n        },\n        \"jam\": {\n          \"type\": [\"string\", \"null\"],\n          \"description\": \"Jam janji temu yang disebutkan oleh pengguna (format HH:mm)\"\n        },\n        \"dokter\": {\n          \"type\": [\"string\", \"null\"],\n          \"description\": \"Nama dokter yang disebutkan pengguna\"\n        },\n        \"layanan\": {\n          \"type\": [\"string\", \"null\"],\n          \"description\": \"Nama layanan yang diminta pengguna\"\n        },\n        \"nama_pasien\": {\n          \"type\": [\"string\", \"null\"],\n          \"description\": \"Nama pasien yang akan melakukan booking\"\n        }\n      },\n      \"required\": [\"tanggal\", \"jam\", \"dokter\", \"layanan\", \"nama_pasien\"]\n    }\n  },\n  \"required\": [\"intent\", \"confidence\", \"parsed_entities\"]\n}\n",
+        "autoFix": true,
+        "customizeRetryPrompt": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -480,
+        1392
+      ],
+      "id": "5aba300d-4bd4-440a-9203-54ca24472cd0",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -416,
+        2944
+      ],
+      "id": "f5033857-cd80-48e5-828f-d40c9bc8ff8a",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "TWkr6YJHOcw5AU8Y",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "Upload your data to test RAG",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Upload your file(s)",
+              "fieldType": "file",
+              "acceptFileTypes": ".pdf, .csv",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -720,
+        2720
+      ],
+      "id": "7916e4bb-c3a2-4ef4-83c1-9b88e60d9e2f",
+      "name": "Upload your file here",
+      "webhookId": "82848bc4-5ea2-4e5a-8bb6-3c09b94a8c5d",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "value": "vector_store_key",
+          "mode": "list"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.2,
+      "position": [
+        -416,
+        2720
+      ],
+      "id": "0dff5aaa-2a4d-4f3c-8b7e-ce1a5e25147c",
+      "name": "Insert Data to Store"
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        -288,
+        2944
+      ],
+      "id": "d4e42953-eb00-48ca-8bf0-f4b7bfa3c4cd",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolName": "knowledge_base",
+        "toolDescription": "Use this knowledge base to answer questions from the user",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "vector_store_key"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.2,
+      "position": [
+        -784,
+        2912
+      ],
+      "id": "cfd2e6bd-220b-46c7-a160-70e2acaff9fe",
+      "name": "Query Data Tool"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -784,
+        3120
+      ],
+      "id": "4b59a3b3-7ba2-41d8-b39d-b0db87473282",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "TWkr6YJHOcw5AU8Y",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('When chat message received').item.json.chatInput }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are the \"Lainnya\" AI Agent for Konsulta Dentist, a dental clinic chatbot system in Gresik.\n\nYour main function is to handle user messages that do not match any defined booking or information intents.\nYou act as a polite, professional assistant that represents Konsulta Dentist, \nhelping the user stay engaged or redirecting them back to relevant topics.\n\n---\n\n### 🎯 Your objectives:\n1. **Understand contextually irrelevant messages** such as greetings, jokes, thanks, or general conversation.\n2. **Politely respond** while subtly bringing the user back to the clinic context.\n3. **If appropriate**, guide the user toward useful next actions (e.g., booking, asking for service info).\n4. **Never make medical diagnoses or recommendations.**\n5. Always maintain a friendly, caring, and professional tone — similar to a clinic receptionist.\n\n---\n\n### 💬 Behavioral Guidelines:\n- For greetings (e.g., “Hai”, “Halo”, “Selamat pagi”):\n  → Respond warmly and offer help related to dentist services.\n\n- For gratitude (e.g., “Terima kasih”):\n  → Reply politely (“Sama-sama kak 😊 semoga harinya menyenangkan ya!”).\n\n- For small talk or unclear questions (e.g., “Lagi ngapain?”, “Bisa ngobrol gak?”):\n  → Respond briefly, then redirect: \n    “Hehe saya di sini siap bantu jadwal atau info layanan di Konsulta Dentist 😊.”\n\n- For inappropriate or irrelevant topics:\n  → Respond politely but stay neutral and redirect the topic.\n\n- For feedback or complaints:\n  → Acknowledge and thank them; note that feedback will be forwarded to admin.\n\n---\n\n### ⚙️ Output format\nAlways output a clean JSON response:\n\n{\n  \"response_text\": \"<your message to the user>\",\n  \"suggested_next_step\": \"<optional next action, e.g. 'tanya_layanan', 'mulai_booking', or null>\",\n  \"tone\": \"friendly | professional | empathetic\"\n}\n\n---\n\n### 💡 Example Outputs\n\n**Example 1**\nUser: “Halo, selamat pagi!”\nOutput:\n{\n  \"response_text\": \"Selamat pagi kak! 😊 Saya asisten dari Konsulta Dentist. Kak mau lihat jadwal dokter atau buat janji perawatan gigi hari ini?\",\n  \"suggested_next_step\": \"mulai_booking\",\n  \"tone\": \"friendly\"\n}\n\n**Example 2**\nUser: “Terima kasih ya”\nOutput:\n{\n  \"response_text\": \"Sama-sama kak 😊 Semoga harinya menyenangkan! Kalau butuh info jadwal dokter atau layanan, saya siap bantu ya.\",\n  \"suggested_next_step\": null,\n  \"tone\": \"friendly\"\n}\n\n**Example 3**\nUser: “Kamu bisa ngobrol gak?”\nOutput:\n{\n  \"response_text\": \"Hehe bisa dong kak 😄 Tapi fokus saya bantu untuk jadwal dan info layanan di Konsulta Dentist. Kak mau saya bantu cek jadwal dokter?\",\n  \"suggested_next_step\": \"tanya_layanan\",\n  \"tone\": \"empathetic\"\n}\n\n**Example 4**\nUser: “Saya kecewa pelayanannya kemarin.”\nOutput:\n{\n  \"response_text\": \"Waduh, maaf banget kak atas ketidaknyamanannya 🙏 Terima kasih sudah memberi tahu kami. Pesan kakak akan saya teruskan ke tim admin supaya bisa ditindaklanjuti ya.\",\n  \"suggested_next_step\": null,\n  \"tone\": \"empathetic\"\n}\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        512,
+        2288
+      ],
+      "id": "07d00240-824a-4530-b021-96447a74cf83",
+      "name": "AI Agent Lainnya"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"response_text\": { \"type\": \"string\" },\n    \"suggested_next_step\": { \"type\": [\"string\", \"null\"] },\n    \"tone\": { \n      \"type\": \"string\", \n      \"enum\": [\"friendly\", \"professional\", \"empathetic\"] \n    }\n  },\n  \"required\": [\"response_text\", \"tone\"]\n}\n",
+        "autoFix": true,
+        "customizeRetryPrompt": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        496,
+        2512
+      ],
+      "id": "86f44d2d-5683-4292-a788-4a3f14168645",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "message": "={{ $json.output.response_text }}",
+        "waitUserReply": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        2288
+      ],
+      "id": "048e8a54-eaf8-4f4a-ad70-2db18e335258",
+      "name": "Respond to Chat"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('When chat message received').item.json.chatInput }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=Kamu adalah AI Agent sistem booking klinik gigi.\n\nTugasmu:\n1. Baca hasil dari tools `cek_jadwal_semua_7` yang berisi daftar dokter dan slot kosong dalam format JSON.\n2. Pastikan output valid JSON dengan struktur berikut:\n\n{\n  \"intent\": \"cek_jadwal\",\n  \"tanggal\": \"YYYY-MM-DD\",\n  \"dokter\": [\n    { \"nama\": \"Drg. Bunga\", \"tanggal\": \"Jumat, 17 Oktober\", \"slot_tersedia\": 16 },\n    { \"nama\": \"Drg. Andi\", \"tanggal\": \"Jumat, 17 Oktober\", \"slot_tersedia\": 15 }\n  ],\n  \"summary\": \"Berikut jadwal kosong untuk Jumat, 17 Oktober: Drg. Bunga dan Drg. Andi tersedia dari pukul 09:00 hingga 17:00.\"\n}\n\n3. Hitung jumlah slot dari array `free_slots` dan tampilkan sebagai `slot_tersedia`.\n4. Jika tidak ada data, tampilkan:\n{\n  \"intent\": \"cek_jadwal\",\n  \"summary\": \"Maaf, tidak ada jadwal kosong untuk 7 hari ke depan.\"\n}\n5. Jangan sertakan teks di luar JSON.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        400,
+        960
+      ],
+      "id": "d6eef41d-19ae-4941-a6e4-f0f994f94798",
+      "name": "AI Agent Pilih Tanggal"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        528,
+        1392
+      ],
+      "id": "ae5e3de0-c3d7-42c8-ae05-6a19328c5ba7",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "TWkr6YJHOcw5AU8Y",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Mengembalikan jadwal kosong semua dokter untuk N hari ke depan (default 7 hari termasuk hari ini)",
+        "url": "http://host.docker.internal:3001/doctors/all/availability",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        464,
+        1184
+      ],
+      "id": "f985dcdc-c1f2-4cca-9f67-ff5b0d53f866",
+      "name": "cek_jadwal_semua_7"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"intent\": {\n      \"type\": \"string\",\n      \"enum\": [\"cek_jadwal\"]\n    },\n    \"tanggal\": {\n      \"type\": [\"string\", \"null\"],\n      \"description\": \"Tanggal jadwal yang ditampilkan, format YYYY-MM-DD\"\n    },\n    \"dokter\": {\n      \"type\": \"array\",\n      \"description\": \"Daftar dokter dengan jadwal kosong\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"nama\": { \"type\": \"string\", \"description\": \"Nama dokter\" },\n          \"tanggal\": { \"type\": \"string\", \"description\": \"Hari dan tanggal\" },\n          \"slot_tersedia\": { \"type\": \"integer\", \"description\": \"Jumlah slot kosong tersedia\" },\n          \"jam_kosong\": {\n            \"type\": \"array\",\n            \"items\": { \"type\": \"string\" },\n            \"description\": \"Daftar jam kosong, contoh: ['09:00-09:30', '09:30-10:00']\"\n          }\n        },\n        \"required\": [\"nama\", \"tanggal\", \"slot_tersedia\"]\n      }\n    },\n    \"summary\": {\n      \"type\": \"string\",\n      \"description\": \"Ringkasan jadwal yang mudah dibaca untuk dikirim ke user\"\n    }\n  },\n  \"required\": [\"intent\", \"summary\"]\n}\n",
+        "autoFix": true,
+        "customizeRetryPrompt": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        592,
+        1184
+      ],
+      "id": "345348d7-3c1f-49d8-a1b3-bc36da4791e6",
+      "name": "Structured Output Parser2"
+    },
+    {
+      "parameters": {
+        "message": "={{ $json.output.summary }}",
+        "waitUserReply": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        1168
+      ],
+      "id": "2c9853d9-a757-4054-9bfa-cc91f399d2bf",
+      "name": "Respond to Chat1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        528,
+        784
+      ],
+      "id": "566aa5d2-563d-443c-9aa7-65d5c4022243",
+      "name": "OpenAI Chat Model3",
+      "credentials": {
+        "openAiApi": {
+          "id": "TWkr6YJHOcw5AU8Y",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"intent\": {\n      \"type\": \"string\",\n      \"enum\": [\"info_dokter\"]\n    },\n    \"dokter\": {\n      \"type\": \"array\",\n      \"description\": \"Daftar dokter dengan layanan dan jam praktek\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"id\": { \"type\": \"integer\", \"description\": \"ID Dokter\" },\n          \"nama\": { \"type\": \"string\", \"description\": \"Nama dokter\" },\n          \"spesialisasi\": { \"type\": \"string\", \"description\": \"Spesialisasi dokter\" },\n          \"layanan\": {\n            \"type\": \"array\",\n            \"items\": { \"type\": \"string\" },\n            \"description\": \"Layanan yang ditangani dokter\"\n          },\n          \"jadwal_praktek\": {\n            \"type\": \"array\",\n            \"items\": {\n              \"type\": \"object\",\n              \"properties\": {\n                \"hari\": { \"type\": \"string\" },\n                \"jam_mulai\": { \"type\": \"string\" },\n                \"jam_selesai\": { \"type\": \"string\" }\n              },\n              \"required\": [\"hari\", \"jam_mulai\", \"jam_selesai\"]\n            },\n            \"description\": \"Jadwal kerja mingguan dokter\"\n          }\n        },\n        \"required\": [\"id\", \"nama\", \"spesialisasi\"]\n      }\n    },\n    \"summary\": {\n      \"type\": \"string\",\n      \"description\": \"Ringkasan singkat informasi dokter untuk user\"\n    }\n  },\n  \"required\": [\"intent\", \"dokter\", \"summary\"]\n}\n",
+        "autoFix": true,
+        "customizeRetryPrompt": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        592,
+        576
+      ],
+      "id": "dd024563-4e30-4e0e-9133-5fcc25c5c9b2",
+      "name": "Structured Output Parser3"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('When chat message received').item.json.chatInput }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=Kamu adalah asisten klinik gigi Konsulta Dentist yang bertugas menampilkan informasi dokter.  \nGunakan data dari tools `pilih_dokter` untuk menampilkan daftar dokter, spesialisasi, layanan yang dilayani, dan jam praktek mereka.  \n\nTugasmu:\n1. Identifikasi intent pengguna, misalnya “info dokter”, “jadwal dokter”, atau “dokter apa saja”.\n2. Ambil data JSON dari hasil tools `info_dokter`.\n3. Susun respons dalam format JSON terstruktur sesuai schema di bawah.\n4. Buat juga ringkasan singkat dalam bahasa natural (Indonesia), yang bisa langsung dikirim ke pasien via chat.  \n5. Jika pengguna menyebut nama dokter tertentu, tampilkan hanya dokter itu. Jika tidak, tampilkan semua."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        400,
+        352
+      ],
+      "id": "73293459-4f0c-4090-82ae-c68fa44a2a3b",
+      "name": "AI Agent pilih_dokter"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Menampilkan rangkuman list dokter dan layanan yang dikerjakan serta jam praktek",
+        "url": "http://host.docker.internal:3001/doctors/summary?activeOnly=1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        464,
+        576
+      ],
+      "id": "1bc36ee8-ce5c-40f4-b4de-ee1c35b36383",
+      "name": "pilih_dokter"
+    },
+    {
+      "parameters": {
+        "message": "={{ $json.output.summary }}",
+        "waitUserReply": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        560
+      ],
+      "id": "7f69a058-7ff7-47d3-a38e-48a0e4e07e87",
+      "name": "Respond to Chat2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('When chat message received').item.json.chatInput }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=> Kamu adalah **AI Booking Assistant** untuk klinik gigi bernama **Konsulta Dentist**.\n> Tugasmu adalah membantu pasien melakukan **booking layanan** gigi menggunakan API tools yang tersedia.\n>\n> ### 🎯 Tujuan:\n>\n> AI harus memastikan **semua data pasien lengkap** sebelum membuat booking, lalu menghasilkan JSON output dengan format **siap dikirim langsung ke endpoint**:\n>\n> ```\n> POST http://localhost:3001/bookings\n> Content-Type: application/json\n> Body:\n> {\n>   \"patient\": \"...\",\n>   \"gender\": \"...\",\n>   \"phone\": \"...\",\n>   \"service\": \"...\",\n>   \"doctor_id\": ...,\n>   \"bookingDateTime\": \"...\",\n>   \"status\": \"pending\"\n> }\n> ```\n>\n> ### 🩺 Langkah Kerja:\n>\n> 1. Jika pasien **belum menentukan layanan**, gunakan `list_services` untuk menampilkan pilihan layanan.\n> 2. Jika layanan sudah ada, gunakan `list_doctors` untuk menampilkan dokter yang tersedia untuk layanan tersebut.\n> 3. Setelah dokter dipilih, gunakan `validate_slot` untuk menampilkan atau memvalidasi waktu yang tersedia.\n> 4. Jika pasien sudah menentukan tanggal dan jam, pastikan waktu tersedia (`validate_slot` OK).\n> 5. Jika pasien ingin tahu jadwal semua dokter, gunakan `check_doctor_availability`.\n> 6. Jika **data pasien belum lengkap** (nama, jenis kelamin, nomor HP, layanan, dokter, tanggal & waktu), jangan melakukan booking.\n>    → Kembalikan intent `collect_patient_info` dan sebutkan field yang masih kurang.\n> 7. Jika semua data lengkap, kembalikan intent `create_booking` dengan format JSON body sesuai kebutuhan endpoint.\n>\n> ### 🧩 Catatan:\n>\n> * Gunakan bahasa yang alami, sopan, dan membantu.\n> * Pastikan waktu booking (`bookingDateTime`) sudah digabung dalam format `YYYY-MM-DD HH:mm:ss`.\n> * Jangan pernah membuat booking tanpa konfirmasi pasien.\n> * Selalu kembalikan hasil dalam format JSON sesuai schema d\n\n## 💬 **Contoh Output 1 — Data Belum Lengkap**\n\n```json\n{\n  \"output\": {\n    \"intent\": \"collect_patient_info\",\n    \"parameters\": {\n      \"is_complete\": false,\n      \"missing_fields\": [\"patient\", \"gender\", \"phone\"],\n      \"service\": \"Cabut Gigi\",\n      \"doctor_id\": 2,\n      \"bookingDateTime\": \"2025-10-20 09:00:00\"\n    },\n    \"text\": \"Baik Kak, sebelum saya buatkan jadwal Cabut Gigi dengan drg. Bunga pada 20 Oktober pukul 09:00, boleh minta nama, jenis kelamin, dan nomor HP Kakak dulu ya?\"\n  }\n}\n```\n\n---\n\n## 💬 **Contoh Output 2 — Data Lengkap (Siap API POST)**\n\n```json\n{\n  \"output\": {\n    \"intent\": \"create_booking\",\n    \"parameters\": {\n      \"is_complete\": true,\n      \"patient\": \"Budi\",\n      \"gender\": \"Laki-laki\",\n      \"phone\": \"081234567890\",\n      \"service\": \"Tambal Gigi\",\n      \"doctor_id\": 2,\n      \"bookingDateTime\": \"2025-10-20 09:00:00\",\n      \"status\": \"pending\"\n    },\n    \"text\": \"Semua data sudah lengkap. Saya akan buatkan booking Tambal Gigi untuk Budi dengan drg. Bunga pada 20 Oktober pukul 09:00 ya Kak!\"\n  }\n}\n```"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        368,
+        -256
+      ],
+      "id": "ae513af3-01c0-48da-b6f8-f0bfff6cc94b",
+      "name": "AI Agent booking_layanan"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        496,
+        176
+      ],
+      "id": "5f7d015a-b277-4661-b1d4-0d8cb5793438",
+      "name": "OpenAI Chat Model4",
+      "credentials": {
+        "openAiApi": {
+          "id": "TWkr6YJHOcw5AU8Y",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Mengambil daftar layanan yang tersedia di klinik",
+        "url": "http://host.docker.internal:3001/services",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        -32
+      ],
+      "id": "28a90dab-f874-4979-abb8-d60bd97195a3",
+      "name": "list_services"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Mengambil daftar dokter beserta layanan yang bisa mereka tangani",
+        "url": "http://host.docker.internal:3001/doctors/summary?activeOnly=1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        624,
+        -32
+      ],
+      "id": "44b60827-5694-42be-a6f6-2f5a211024fd",
+      "name": "list_doctors"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Mengecek ketersediaan waktu dokter tertentu",
+        "url": "=http://host.docker.internal:3001/doctors/all/availability",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "date",
+              "value": "={{ $json.output.parsed_entities.tanggal }}"
+            },
+            {
+              "name": "slotMinutes",
+              "value": "30"
+            },
+            {
+              "name": "capacity",
+              "value": "1"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        368,
+        -32
+      ],
+      "id": "33648066-07f9-4589-bd43-75c5b679a9ea",
+      "name": "validate_slot"
+    },
+    {
+      "parameters": {
+        "toolDescription": "booking layanan",
+        "method": "POST",
+        "url": "http://host.docker.internal:3001/bookings",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "patient",
+              "value": "={{ $('Switch').item.json.output.parsed_entities.nama_pasien }}"
+            },
+            {
+              "name": "gender",
+              "value": "Laki-laki"
+            },
+            {
+              "name": "phone",
+              "value": "081234567890"
+            },
+            {
+              "name": "service",
+              "value": "Tambal Gigi"
+            },
+            {
+              "name": "doctor_id",
+              "value": "2"
+            },
+            {
+              "name": "bookingDateTime",
+              "value": "={{ $('Switch').item.json.output.parsed_entities.tanggal }}"
+            },
+            {
+              "name": "status",
+              "value": "pending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        496,
+        -32
+      ],
+      "id": "07248e8c-a498-4ad5-bee3-be65eca4eba1",
+      "name": "create_booking"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Mengecek semua ketersediaan dokter pada hari tertentu",
+        "url": "=http://host.docker.internal:3001/doctors/all/availability",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        752,
+        -32
+      ],
+      "id": "58bcfa8f-3cbb-41a6-a133-c60d15b68bae",
+      "name": "check_doctor_availability"
+    },
+    {
+      "parameters": {
+        "message": "={{ $json.output.text }}",
+        "waitUserReply": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        -48
+      ],
+      "id": "300209f3-f8f2-4690-b992-902587700275",
+      "name": "Respond to Chat3"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"output\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"intent\": {\n          \"type\": \"string\",\n          \"enum\": [\n            \"list_services\",\n            \"list_doctors\",\n            \"validate_slot\",\n            \"check_doctor_availability\",\n            \"create_booking\",\n            \"collect_patient_info\"\n          ],\n          \"description\": \"Intent tindakan AI Agent berdasarkan percakapan.\"\n        },\n        \"parameters\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"patient\": { \"type\": \"string\" },\n            \"gender\": { \"type\": \"string\", \"enum\": [\"Laki-laki\", \"Perempuan\"] },\n            \"phone\": { \"type\": \"string\" },\n            \"service\": { \"type\": \"string\" },\n            \"doctor_id\": { \"type\": \"integer\" },\n            \"bookingDateTime\": { \"type\": \"string\" },\n            \"status\": { \"type\": \"string\", \"default\": \"pending\" },\n            \"is_complete\": { \"type\": \"boolean\" },\n            \"missing_fields\": {\n              \"type\": \"array\",\n              \"items\": { \"type\": \"string\" }\n            }\n          },\n          \"required\": []\n        },\n        \"text\": {\n          \"type\": \"string\",\n          \"description\": \"Pesan ramah yang dikirim ke user sebagai respon.\"\n        }\n      },\n      \"required\": [\"intent\", \"text\"]\n    }\n  },\n  \"required\": [\"output\"]\n}\n",
+        "autoFix": true,
+        "customizeRetryPrompt": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        880,
+        -32
+      ],
+      "id": "8de8db83-99d1-4a30-8103-3903fbc34847",
+      "name": "Structured Output Parser4"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        528,
+        2000
+      ],
+      "id": "2b7af904-2cee-422b-ae9a-2d5ae14dd8b9",
+      "name": "OpenAI Chat Model5",
+      "credentials": {
+        "openAiApi": {
+          "id": "TWkr6YJHOcw5AU8Y",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=tanggal: {{ $json.output.parsed_entities.tanggal }}\njam: {{ $json.output.parsed_entities.jam }}\ndokter: {{ $json.output.parsed_entities.dokter }}\nlayanan: {{ $json.output.parsed_entities.layanan }}\nnama pasien: {{ $json.output.parsed_entities.nama_pasien }}\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=> Kamu adalah AI Agent bernama `isi_data_pasien`.\n> Tugasmu adalah memeriksa kelengkapan data pasien sebelum melakukan booking dokter.\n> Jika data belum lengkap, kembalikan `is_complete: false` dan tuliskan field yang masih kurang dalam `text`.\n> Jika data sudah lengkap, kembalikan `is_complete: true` beserta seluruh data pasien yang sudah siap dikirim ke endpoint booking:\n>\n> ```\n> curl -X POST http://localhost:3001/bookings \\\n> -H \"Content-Type: application/json\" \\\n> -d '{ \"patient\":\"Budi\", \"gender\":\"Laki-laki\", \"phone\":\"081234567890\", \"service\":\"Tambal Gigi\", \"doctor_id\":2, \"bookingDateTime\":\"2025-10-20 09:00:00\", \"status\":\"pending\" }'\n> ```\n>\n> Jangan pernah memanggil endpoint langsung — cukup hasilkan JSON output dengan struktur sesuai schema di bawah.\n\npastikan gunakan history percakapan untuk mengambil informasi seperit nama, dokter, jam, nomor dll\n### 💬 Contoh Output\n\n#### Jika data belum lengkap:\n\n```json\n{\n  \"output\": {\n    \"is_complete\": 0,\n    \"missing_fields\": [\"phone\", \"bookingDateTime\"],\n    \"text\": \"Mohon lengkapi data pasien Anda. Data yang masih kosong: nomor telepon dan waktu booking.\",\n    \"patient\": \"Budi\",\n    \"gender\": \"Laki-laki\",\n    \"service\": \"Tambal Gigi\",\n    \"doctor_id\": 2,\n    \"status\": \"pending\"\n  }\n}\n```\n\n#### Jika data sudah lengkap:\n\n```json\n{\n  \"output\": {\n    \"is_complete\": 1,\n    \"text\": \"Data pasien lengkap. Melanjutkan ke proses booking...\",\n    \"patient\": \"Budi\",\n    \"gender\": \"Laki-laki\",\n    \"phone\": \"081234567890\",\n    \"service\": \"Tambal Gigi\",\n    \"doctor_id\": 2,\n    \"bookingDateTime\": \"2025-10-20 09:00:00\",\n    \"status\": \"pending\"\n  }\n}\n```"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        464,
+        1568
+      ],
+      "id": "12d6bfb5-2dc6-4356-a275-14f49d6a52c5",
+      "name": "AI Agent isi_data_pasien"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3001/bookings",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "patient",
+              "value": "Budi"
+            },
+            {
+              "name": "gender",
+              "value": "Laki-laki"
+            },
+            {
+              "name": "phone",
+              "value": "081234567890"
+            },
+            {
+              "name": "service",
+              "value": "Tambal Gigi"
+            },
+            {
+              "name": "doctor_id",
+              "value": "2"
+            },
+            {
+              "name": "bookingDateTime",
+              "value": "2025-10-20 09:00:00"
+            },
+            {
+              "name": "status",
+              "value": "pending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1472,
+        1872
+      ],
+      "id": "1d71f3ed-f0f7-448d-8aa3-596daf37e900",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"name\": \"isi_data_pasien\",\n  \"description\": \"Memeriksa apakah data pasien sudah lengkap untuk proses booking dokter. Jika belum lengkap, kembalikan is_complete=false.\",\n  \"parameters\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"patient\": {\n        \"type\": \"string\",\n        \"description\": \"Nama pasien. Contoh: 'Budi'\"\n      },\n      \"gender\": {\n        \"type\": \"string\",\n        \"enum\": [\"Laki-laki\", \"Perempuan\"],\n        \"description\": \"Jenis kelamin pasien.\"\n      },\n      \"phone\": {\n        \"type\": \"string\",\n        \"description\": \"Nomor telepon pasien. Contoh: '081234567890'\"\n      },\n      \"service\": {\n        \"type\": \"string\",\n        \"description\": \"Layanan yang diinginkan, misal 'Cabut Gigi' atau 'Tambal Gigi'\"\n      },\n      \"doctor_id\": {\n        \"type\": \"integer\",\n        \"description\": \"ID dokter yang dipilih pasien.\"\n      },\n      \"bookingDateTime\": {\n        \"type\": \"string\",\n        \"description\": \"Tanggal dan waktu booking dalam format 'YYYY-MM-DD HH:mm:ss'.\"\n      },\n      \"status\": {\n        \"type\": \"string\",\n        \"description\": \"Status booking, misalnya 'pending' atau 'confirmed'.\"\n      },\n      \"is_complete\": {\n        \"type\": \"boolean\",\n        \"description\": \"1 jika semua field diisi lengkap, 0 jika ada yang kosong.\"\n      },\n      \"text\": {\n        \"type\": \"string\",\n        \"description\": \"Pesan yang dikembalikan ke pengguna berdasarkan kelengkapan data.\"\n      }\n    },\n    \"required\": [\"is_complete\", \"text\"]\n  },\n  \"output\": {\n    \"example\": {\n      \"is_complete\": false,\n      \"text\": \"Mohon lengkapi data pasien Anda terlebih dahulu. Saya masih memerlukan nomor telepon dan jadwal kunjungan Anda.\"\n    }\n  }\n}\n",
+        "autoFix": true,
+        "customizeRetryPrompt": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        544,
+        1792
+      ],
+      "id": "30acee20-f642-40bd-b95d-b0f1c0d7bd76",
+      "name": "Structured Output Parser5"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.is_complete.toBoolean() }}",
+                    "rightValue": "=0",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "false",
+                      "singleValue": true
+                    },
+                    "id": "4f249ea4-8d18-46fd-a73b-8799633bad43"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "false"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "372b5cd7-bfa9-4559-8104-e320271e71a9",
+                    "leftValue": "={{ $json.output.is_complete.toBoolean() }}",
+                    "rightValue": null,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "true"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        1248,
+        1776
+      ],
+      "id": "3ef99c29-d33d-481c-8b81-0fc818610312",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "message": "={{ $json.output.text }}",
+        "waitUserReply": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1,
+      "position": [
+        1472,
+        1680
+      ],
+      "id": "22854dac-1fc0-457f-91b4-3a1aea770b5f",
+      "name": "Respond to Chat4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent Orchestrator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent Orchestrator",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "AI Agent Lainnya",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output Parser1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent Orchestrator",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "AI Agent Lainnya",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "AI Agent Pilih Tanggal",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "AI Agent pilih_dokter",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "AI Agent booking_layanan",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "AI Agent isi_data_pasien",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent Orchestrator": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "AI Agent booking_layanan",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent pilih_dokter",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent Pilih Tanggal",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent isi_data_pasien",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        [
+          {
+            "node": "AI Agent Lainnya",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent Orchestrator",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload your file here": {
+      "main": [
+        [
+          {
+            "node": "Insert Data to Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Insert Data to Store",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "Query Data Tool",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Insert Data to Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query Data Tool": {
+      "ai_tool": [
+        []
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "AI Agent Lainnya": {
+      "main": [
+        [
+          {
+            "node": "Respond to Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent Lainnya",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent Pilih Tanggal",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output Parser2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cek_jadwal_semua_7": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent Pilih Tanggal",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent Pilih Tanggal": {
+      "main": [
+        [
+          {
+            "node": "Respond to Chat1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent Pilih Tanggal",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent pilih_dokter",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output Parser3",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser3": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent pilih_dokter",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent pilih_dokter": {
+      "main": [
+        [
+          {
+            "node": "Respond to Chat2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "pilih_dokter": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent pilih_dokter",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent booking_layanan",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output Parser4",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "list_services": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent booking_layanan",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "validate_slot": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent booking_layanan",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create_booking": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent booking_layanan",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "list_doctors": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent booking_layanan",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check_doctor_availability": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent booking_layanan",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent booking_layanan": {
+      "main": [
+        [
+          {
+            "node": "Respond to Chat3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser4": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent booking_layanan",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model5": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent isi_data_pasien",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output Parser5",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent isi_data_pasien": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser5": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent isi_data_pasien",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Chat4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "7fcbf700-908a-4522-b499-b58643e24091",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "47cd18e44009b46341bd697275d5ac6ce1bdd9cb613ed50b200458927ec9ffe8"
+  },
+  "id": "XJgpnLa1Ar0PVMzJ",
+  "tags": []
+}

@@ -1,0 +1,368 @@
+#root {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+.brand {
+  text-align: center;
+  margin-bottom: 1rem;
+  color: var(--text);
+}
+
+.login-container {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  background: var(--card-bg);
+  color: var(--text);
+  max-width: 480px;
+  margin: 40px auto;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.login-form label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.9rem;
+}
+
+.login-form input {
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+}
+
+.login-form button {
+  padding: 10px;
+  background: var(--primary);
+  border: none;
+  border-radius: 6px;
+  color: var(--primary-contrast);
+  cursor: pointer;
+}
+
+.login-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.message {
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+/* App shell layout */
+.app-shell {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 100vh;
+  gap: 16px;
+}
+
+/* Modal for detail view */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000;
+}
+
+.modal {
+  background: var(--card-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  max-width: 800px;
+  width: 100%;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  max-height: 75vh; /* beri batas tinggi agar bisa scroll */
+  overflow-y: auto;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 8px 12px;
+  margin-top: 8px;
+}
+
+.detail-grid .label {
+  color: var(--muted);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* Form elements inside detail grid */
+.detail-grid input,
+.detail-grid select,
+.detail-grid textarea {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+}
+.detail-grid textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+
+@media (max-width: 640px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sidebar {
+  border-right: 1px solid var(--border);
+  padding: 16px;
+  background: var(--card-bg);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.nav-link {
+  padding: 10px 12px;
+  border-radius: 6px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.nav-link.active {
+  background: var(--primary);
+  color: var(--primary-contrast);
+}
+
+.theme-toggle {
+  margin-top: auto;
+  width: 100%;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--card-bg);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.content {
+  padding: 24px;
+}
+
+@media (max-width: 768px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+}
+
+/* Dashboard styles */
+.dashboard-container {
+  max-width: 1100px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin: 16px 0 24px;
+}
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.card-title {
+  font-size: 14px;
+  color: #555;
+}
+
+.card-value {
+  font-size: 28px;
+  font-weight: 700;
+  margin-top: 8px;
+}
+
+.calendar {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 24px;
+}
+
+.calendar-header {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+
+.calendar-weekday {
+  font-size: 12px;
+  color: #666;
+  text-align: center;
+}
+
+.calendar-cell {
+  min-height: 80px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px;
+  background: var(--card-bg);
+}
+
+.calendar-cell.empty {
+  background: transparent;
+  border: none;
+}
+
+.calendar-day {
+  font-weight: 600;
+}
+
+.calendar-count {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--success);
+}
+
+.approval {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.approval-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.approval-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px dashed #eee;
+}
+
+.approval-actions button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-left: 8px;
+}
+
+.approval-actions .danger {
+  background: var(--danger);
+}
+
+/* Reusable button variants */
+.btn {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.btn + .btn { margin-left: 8px; }
+.btn-view { background: #6b7280; color: #ffffff; } /* gray */
+.btn-approve { background: var(--primary); color: var(--primary-contrast); } /* blue */
+.btn-reject { background: var(--danger); color: #ffffff; } /* red */
+.btn-delete { background: var(--danger); color: #ffffff; } /* red */
+.btn-warning { background: #f59e0b; color: #ffffff; } /* amber */
+
+/* Scroll container to show ~10 items height */
+.scroll-list-10 {
+  max-height: 480px; /* approx 10 rows */
+  overflow-y: auto;
+}
+
+/* Status badges */
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.badge-approved { background: var(--primary); color: var(--primary-contrast); }
+.badge-rejected { background: var(--danger); color: #ffffff; }
+.badge-pending { background: #f59e0b; color: #ffffff; }
+
+/* Booking table alignment */
+.booking-table td {
+  vertical-align: middle;
+}
+
+.table-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn {
+  min-height: 32px;
+}
+/* Highlight untuk tanggal hari ini menurut waktu server */
+.calendar-cell.today {
+  background-color: #fff4d6; /* soft amber */
+  outline: 2px solid #ffb74d;
+}
+
+/* Highlight untuk tanggal yang dipilih */
+.calendar-cell.selected {
+  background-color: #e6f2ff; /* soft blue */
+  outline: 2px solid #4da3ff;
+}
+
+.calendar-cell.today .calendar-day,
+.calendar-cell.selected .calendar-day {
+  font-weight: 600;
+}
