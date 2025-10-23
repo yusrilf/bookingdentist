@@ -113,7 +113,7 @@ export default function Dashboard() {
     const API_BASE = import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE || 'http://localhost:3001'
     ;(async () => {
       try {
-        const res = await fetch(`${API_BASE}/calendar/availability?days=0`)
+        const res = await fetch(`${API_BASE}/api/calendar/availability?days=0`)
         if (res.ok) {
           const data = await res.json()
           const dateStr = Array.isArray(data) && data[0]?.date

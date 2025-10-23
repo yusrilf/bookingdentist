@@ -15,14 +15,14 @@ function reviveBooking(b) {
 }
 
 export async function getSampleBookings() {
-  const res = await fetch(`${API_BASE}/bookings`)
+  const res = await fetch(`${API_BASE}/api/bookings`)
   if (!res.ok) throw new Error('Gagal mengambil bookings dari server')
   const data = await res.json()
   return data.map(reviveBooking)
 }
 
 export async function updateBooking(id, changes) {
-  const res = await fetch(`${API_BASE}/bookings/${id}`, {
+  const res = await fetch(`${API_BASE}/api/bookings/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(changes)
@@ -33,7 +33,7 @@ export async function updateBooking(id, changes) {
 }
 
 export async function addBooking(payload) {
-  const res = await fetch(`${API_BASE}/bookings`, {
+  const res = await fetch(`${API_BASE}/api/bookings`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload)
@@ -43,7 +43,7 @@ export async function addBooking(payload) {
 }
 
 export async function deleteBooking(id) {
-  const res = await fetch(`${API_BASE}/bookings/${id}`, { method: 'DELETE' })
+  const res = await fetch(`${API_BASE}/api/bookings/${id}`, { method: 'DELETE' })
   if (!res.ok) throw new Error('Gagal menghapus booking')
   return await getSampleBookings()
 }

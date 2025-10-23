@@ -7,11 +7,13 @@ import {
   listDoctors, 
   listServices 
 } from '../utils/appointmentsApi.js'
+import { getDoctorServices } from '../utils/doctorApi.js'
 
 export default function Appointments() {
   const [appointments, setAppointments] = useState([])
   const [doctors, setDoctors] = useState([])
   const [services, setServices] = useState([])
+  const [doctorServices, setDoctorServices] = useState([]) // Layanan dokter yang dipilih
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [selectedDoctor, setSelectedDoctor] = useState('')
@@ -42,6 +44,40 @@ export default function Appointments() {
       setError(String(e?.message || e))
     } finally {
       setLoading(false)
+    }
+  }
+
+  // Load layanan dokter ketika dokter dipilih
+  async function loadDoctorServices(doctorId) {
+    if (!doctorId) {
+      setDoctorServices([])
+      return
+    }
+    
+    try {
+      const services = await getDoctorServices(doctorId)
+      setDoctorServices(services)
+      console.log('Doctor services loaded:', services)
+    } catch (e) {
+      console.error('Error loading doctor services:', e)
+      setDoctorServices([])
+    }
+  }
+
+  // Handle perubahan pilihan dokter
+  const handleDoctorChange = async (doctorName) => {
+    setSelectedDoctor(doctorName)
+    
+    if (doctorName) {
+      // Cari doctor_id berdasarkan nama
+      const doctor = doctors.find(d => d.name === doctorName)
+      if (doctor) {
+        await loadDoctorServices(doctor.id)
+      } else {
+        setDoctorServices([])
+      }
+    } else {
+      setDoctorServices([])
     }
   }
 
@@ -333,7 +369,7 @@ export default function Appointments() {
         <div className="card-title">Filter & Urutkan</div>
         <div className="detail-grid">
           <div className="label">Dokter</div>
-          <select value={selectedDoctor} onChange={(e) => setSelectedDoctor(e.target.value)}>
+          <select value={selectedDoctor} onChange={(e) => handleDoctorChange(e.target.value)}>
             <option value="">Semua Dokter</option>
             {uniqueDoctors.map(doctor => (
               <option key={doctor} value={doctor}>{doctor}</option>
@@ -347,6 +383,34 @@ export default function Appointments() {
               <option key={spec} value={spec}>{spec}</option>
             ))}
           </select>
+
+          {/* Tampilkan layanan dokter yang dipilih */}
+          {selectedDoctor && doctorServices.length > 0 && (
+            <>
+              <div className="label">Layanan Dokter</div>
+              <div style={{ 
+                padding: '8px', 
+                backgroundColor: '#f8f9fa', 
+                borderRadius: '4px',
+                border: '1px solid #dee2e6'
+              }}>
+                {doctorServices.map((service, index) => (
+                  <span key={service.id} style={{ 
+                    display: 'inline-block',
+                    backgroundColor: '#007bff',
+                    color: 'white',
+                    padding: '4px 8px',
+                    borderRadius: '12px',
+                    fontSize: '12px',
+                    marginRight: '4px',
+                    marginBottom: '4px'
+                  }}>
+                    {service.name}
+                  </span>
+                ))}
+              </div>
+            </>
+          )}
 
           <div className="label">Urutkan Berdasarkan</div>
           <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>

@@ -6,6 +6,7 @@ import Bookings from './pages/Bookings.jsx'
 import Appointments from './pages/Appointments.jsx'
 import Services from './pages/Services.jsx'
 import Doctors from './pages/Doctors.jsx'
+import Chat from './pages/Chat.jsx'
 import Layout from './components/Layout.jsx'
 
 function RequireAuth({ children }) {
@@ -18,6 +19,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/chat" element={<Chat />} />
       <Route path="/" element={<RequireAuth><Layout /></RequireAuth>}>
         <Route index element={<Dashboard />} />
         <Route path="bookings" element={<Bookings />} />

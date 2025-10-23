@@ -8,7 +8,7 @@ const API_BASE = import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE |
  */
 export async function listAppointments() {
   try {
-    const res = await fetch(`${API_BASE}/bookings`)
+    const res = await fetch(`${API_BASE}/api/bookings`)
     if (!res.ok) {
       throw new Error(`HTTP ${res.status}: ${res.statusText}`)
     }
@@ -53,7 +53,7 @@ export async function listAppointments() {
  */
 export async function getAppointment(id) {
   try {
-    const res = await fetch(`${API_BASE}/bookings/${id}`)
+    const res = await fetch(`${API_BASE}/api/bookings/${id}`)
     if (!res.ok) {
       if (res.status === 404) {
         throw new Error('Appointment tidak ditemukan')
@@ -122,7 +122,7 @@ export async function createAppointment(appointmentData) {
       notes: appointmentData.notes || ''
     }
 
-    const res = await fetch(`${API_BASE}/bookings`, {
+    const res = await fetch(`${API_BASE}/api/bookings`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
@@ -178,7 +178,7 @@ export async function updateAppointment(id, changes) {
       payload.bookingDateTime = changes.bookingDateTime
     }
 
-    const res = await fetch(`${API_BASE}/bookings/${id}`, {
+    const res = await fetch(`${API_BASE}/api/bookings/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
@@ -202,11 +202,11 @@ export async function updateAppointment(id, changes) {
 /**
  * Menghapus appointment
  * @param {string|number} id - ID appointment
- * @returns {Promise<Object>} Hasil penghapusan
+ * @returns {Promise<boolean>} Status penghapusan
  */
 export async function deleteAppointment(id) {
   try {
-    const res = await fetch(`${API_BASE}/bookings/${id}`, {
+    const res = await fetch(`${API_BASE}/api/bookings/${id}`, {
       method: 'DELETE'
     })
 
@@ -217,7 +217,7 @@ export async function deleteAppointment(id) {
       throw new Error(`HTTP ${res.status}: ${res.statusText}`)
     }
 
-    return await res.json()
+    return true
   } catch (error) {
     console.error('Error deleting appointment:', error)
     throw new Error('Gagal menghapus appointment: ' + error.message)
@@ -230,7 +230,7 @@ export async function deleteAppointment(id) {
  */
 export async function listDoctors() {
   try {
-    const res = await fetch(`${API_BASE}/doctors`)
+    const res = await fetch(`${API_BASE}/api/doctors`)
     if (!res.ok) {
       throw new Error(`HTTP ${res.status}: ${res.statusText}`)
     }
@@ -247,7 +247,7 @@ export async function listDoctors() {
  */
 export async function listServices() {
   try {
-    const res = await fetch(`${API_BASE}/services`)
+    const res = await fetch(`${API_BASE}/api/services`)
     if (!res.ok) {
       throw new Error(`HTTP ${res.status}: ${res.statusText}`)
     }
